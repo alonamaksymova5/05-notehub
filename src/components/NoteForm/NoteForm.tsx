@@ -1,8 +1,7 @@
 import css from "./NoteForm.module.css";
 
 export default function NoteForm() {
-    <div>
-      <form className={css.form}>
+  <form className={css.form}>
   <div className={css.formGroup}>
     <label htmlFor="title">Title</label>
     <input id="title" type="text" name="title" className={css.input} />
@@ -45,5 +44,4 @@ export default function NoteForm() {
     </button>
   </div>
 </form>
-  </div>;
 }
