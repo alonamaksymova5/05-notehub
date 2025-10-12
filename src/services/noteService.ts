@@ -10,20 +10,32 @@ axios.defaults.baseURL = "https://notehub-public.goit.study/api";
 
 export async function fetchNotes(
   page: number,
-  query: string
+  perPage: number,
+  search: string
 ): Promise<NotesResponse> {
   const res = await axios.get<NotesResponse>("/notes", {
-    params: { page, query },
-  }); //додати токен!!!
+    params: { page, perPage, search },
+    headers: {
+      Authorization: `Bearer ${import.meta.env.VITE_NOTEHUB_TOKEN}`,
+    },
+  });
   return res.data;
 }
 
 export async function createNote(newNote: NewNote): Promise<Note> {
-  const res = await axios.post<Note>("/notes", newNote);
+  const res = await axios.post("/notes", newNote, {
+    headers: {
+      Authorization: `Bearer ${import.meta.env.VITE_NOTEHUB_TOKEN}`,
+    },
+  });
   return res.data;
 }
 
 export async function deleteNote(noteId: string): Promise<Note> {
-  const res = await axios.delete<Note>(`/notes/${noteId}`);
+  const res = await axios.delete<Note>(`/notes/${noteId}`, {
+    headers: {
+      Authorization: `Bearer ${import.meta.env.VITE_NOTEHUB_TOKEN}`,
+    },
+  });
   return res.data;
 }
