@@ -1,42 +1,48 @@
-import css from "./NoteList.module.css";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Note } from "../../types/note";
 import { deleteNote } from "../../services/noteService";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import css from "./NoteList.module.css";
+import { useState } from "react";
 
 interface NoteListProps {
   notes: Note[];
 }
 
 export default function NoteList({ notes }: NoteListProps) {
+  const [loadingId, setLoadingId] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
-  const mutation = useMutation({
+  const deleteMutation = useMutation({
     mutationFn: deleteNote,
-    onSuccess: () => {
+    onSettled: () => {
+      setLoadingId(null);
       queryClient.invalidateQueries({ queryKey: ["notes"] });
     },
   });
 
   return (
-    <ul className={css.list}>
-      {notes.map((note) => (
-        <li key={note.id} className={css.listItem}>
-          <h2 className={css.title}>{note.title}</h2>
-          <p className={css.content}>{note.content}</p>
-          <div className={css.footer}>
-            <span className={css.tag}>{note.tag}</span>
-            <button
-              className={css.button}
-              disabled={mutation.isPending}
-              onClick={() => {
-                mutation.mutate(note.id);
-              }}
-            >
-              Delete
-            </button>
-          </div>
-        </li>
-      ))}
-    </ul>
+    <>
+      <ul className={css.list}>
+        {notes.map((note) => (
+          <li key={note.id} className={css.listItem}>
+            <h2 className={css.title}>{note.title}</h2>
+            <p className={css.content}>{note.content}</p>
+            <div className={css.footer}>
+              <span className={css.tag}>{note.tag}</span>
+              <button
+                className={css.button}
+                disabled={loadingId === note.id}
+                onClick={() => {
+                  setLoadingId(note.id);
+                  deleteMutation.mutate(note.id);
+                }}
+              >
+                {loadingId === note.id ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

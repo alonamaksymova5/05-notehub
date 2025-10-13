@@ -21,8 +21,8 @@ export default function Pagination({
       forcePage={currentPage - 1}
       containerClassName={css.pagination}
       activeClassName={css.active}
-      nextLabel="→"
-      previousLabel="←"
+      nextLabel="Next →"
+      previousLabel="← Prev"
     />
   );
 }

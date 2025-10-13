@@ -7,6 +7,8 @@ import Pagination from "../Pagination/Pagination";
 import SearchBox from "../SearchBox/SearchBox";
 import Modal from "../Modal/Modal";
 import NoteForm from "../NoteForm/NoteForm";
+import Loader from "../Loader/Loader";
+import ErrorMessage from "../ErrorMessage/ErrorMessage.tsx";
 import { fetchNotes } from "../../services/noteService";
 import css from "./App.module.css";
 
@@ -15,7 +17,7 @@ const PER_PAGE = 12;
 export default function App() {
   const [currentPage, setCurrentPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [selectedNote, setSelectedNote] = useState();
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   const debounced = useDebouncedCallback((search: string) => {
     setSearch(search.trim());
@@ -26,7 +28,7 @@ export default function App() {
     setCurrentPage(page);
   };
 
-  const { data, isSuccess } = useQuery({
+  const { data, isSuccess, isLoading, isError } = useQuery({
     queryKey: ["notes", currentPage, search],
     queryFn: () => fetchNotes(currentPage, PER_PAGE, search),
     placeholderData: keepPreviousData,
@@ -37,12 +39,12 @@ export default function App() {
 
   const totalPages = data?.totalPages ?? 0;
 
-  // const openModal = (movie: Movie) => {
-  //   setSelectedMovie(movie);
-  // };
+  const openModal = () => {
+    setIsModalOpen(true);
+  };
 
   const closeModal = () => {
-    setSelectedNote();
+    setIsModalOpen(false);
   };
 
   return (
@@ -56,12 +58,24 @@ export default function App() {
             currentPage={currentPage}
           />
         )}
-        <button className={css.button}>Create note +</button>
+        <button onClick={openModal} className={css.button}>
+          Create note +
+        </button>
       </header>
-      {isSuccess && notes.length > 0 && <NoteList notes={notes} />}
-      <Modal onClose={closeModal}>
-        <NoteForm />
-      </Modal>
+      {isLoading ? (
+        <Loader />
+      ) : isError ? (
+        <ErrorMessage />
+      ) : isSuccess ? (
+        notes.length > 0 && <NoteList notes={notes} />
+      ) : (
+        <p>No note founds</p>
+      )}
+      {isModalOpen && (
+        <Modal onClose={closeModal}>
+          <NoteForm onClose={closeModal} />
+        </Modal>
+      )}
     </div>
   );
 }
